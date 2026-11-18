@@ -110,7 +110,7 @@ def time_2first_ord(t, x, taux=100, tauu=100, tauK=3, taug=5, A1=1, A2=1, alpha=
 
 #   Periodic square pulses
 
-    if t%(5)<=1 and t<burst_len:
+    if t%(1000/(5))<=1 and t<burst_len:
         glutamate = 1
     elif t%(1000/(2*5))<=1 and t<2*burst_len and t>=burst_len:
         glutamate = 1
