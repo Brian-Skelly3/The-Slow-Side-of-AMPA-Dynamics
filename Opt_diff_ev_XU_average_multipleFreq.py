@@ -163,7 +163,9 @@ def simulate(params, t_eval, x0):
 
 # Define the cost function
 def cost_function_log(params, t_eval, x0, ydata, fixed_params):
-    taux, tauu, U_0= params
+    taux = 10**params[0]
+    tauu = 10**params[1]
+    U_0 = params[2]
     tauK, taug, A1, A2, alpha = fixed_params
     
     all_params = [taux, tauu, tauK, taug, A1, A2, alpha, U_0]
@@ -190,10 +192,10 @@ def cost_function_log(params, t_eval, x0, ydata, fixed_params):
 
 def get_av(TARPed=0, N=10):
 
-
-    bounds = [(1, 900),     # tauX
-            (0.5, 500),  # tauU
-            (0.1, 1)]   # U_0
+    # I get the log of the bounds because the ranges are so large. This helps to stabilise the optimisation
+    bounds = [(np.log10(10), np.log10(900)), # tauX
+              (np.log10(0.1), np.log10(500)), # tauU
+              (0.1, 1)]   # U_0
 
 
     if TARPed==0:
@@ -204,7 +206,7 @@ def get_av(TARPed=0, N=10):
         x0 = [1, 0.6, 0, 0]             # initial conditions
 
 
-        solMilmul20 = solve_ivp(Milstein2007, [0, 3000.0], y3, args =  (36.5, 4.55, 0.3, 10.0, .003, 0.03, 10.0, 1.1, 0.3, 0.1), dense_output=True, rtol=1e-8, method='LSODA', max_step=0.1)
+        solMilmul20 = solve_ivp(Milstein2007, [0, 3000.0], y3, args =  (36.5, 4.55, 0.3, 10.0, .003, 0.03, 10.0, 1.1, 0.3, 0.1), dense_output=True, rtol=1e-6, method='LSODA', max_step=0.1)
         xdata = solMilmul20.t
         ydata = solMilmul20.y[2] + 2*solMilmul20.y[5]
         print("For TARPless activity")
@@ -216,7 +218,7 @@ def get_av(TARPed=0, N=10):
         fixed_params = [9.02833091, 64.51534201,  1.23175149,  0.23848164, 1] # From previous optimisation
         x0 = [1.0, 0.85, 0.0, 0.0]             # initial conditions
 
-        solMil2mul20 = solve_ivp(Milstein2007, [0, 3000.0], y3, args = (25.0, 2.5, 1.0, 3.4, .03, 0.03, 100.0, 1.1, 0.3, 0.1), dense_output=True, rtol=1e-8, method='LSODA', max_step=0.1)
+        solMil2mul20 = solve_ivp(Milstein2007, [0, 3000.0], y3, args = (25.0, 2.5, 1.0, 3.4, .03, 0.03, 100.0, 1.1, 0.3, 0.1), dense_output=True, rtol=1e-6, method='LSODA', max_step=0.1)
         xdata = solMil2mul20.t
         ydata = solMil2mul20.y[2] + 2*solMil2mul20.y[5]
 
@@ -235,8 +237,8 @@ def get_av(TARPed=0, N=10):
             cost_function_log, 
             bounds, 
             args=(xdata, x0, ydata, fixed_params),
-            maxiter=10000,
-            popsize=150,
+            maxiter=3000,
+            popsize=50,
             workers=-1,      # parallelize if possible
             tol=1e-6,
             updating='deferred',
